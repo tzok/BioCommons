@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven Central rate-limits shared egress IPs (GitHub-hosted runners, GitLab
+  SaaS runners) and answers HTTP 429 (later 403) once an organisation's
+  consumption crosses the threshold. Google publishes a read-only mirror of
+  Central behind a different edge, so resolving through it keeps CI off the
+  rate-limited path.
+
+  Only `central` is mirrored on purpose: repositories declared in the POMs
+  (JitPack) must keep resolving from their own host. The mirror lags Central by
+  minutes to hours, so a release published moments ago may still be missing.
+
+  CI copies this file to ~/.m2/settings.xml; Docker builds COPY it to
+  /root/.m2/settings.xml before the first `mvn` invocation.
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <mirrors>
+    <mirror>
+      <id>google-maven-central</id>
+      <name>Google mirror of Maven Central</name>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+      <mirrorOf>central</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
