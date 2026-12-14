@@ -29,5 +29,10 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Point Maven at the Central mirror
+        run: |
+          mkdir -p ~/.m2
+          cp maven-settings.xml ~/.m2/settings.xml
+
       - name: Build with Maven
         run: mvn -B package --file pom.xml
